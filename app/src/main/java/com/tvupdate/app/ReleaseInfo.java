@@ -11,7 +11,7 @@ final class ReleaseInfo {
     final String title;
     final List<ApkAsset> apks;
 
-    private ReleaseInfo(String tag, String title, List<ApkAsset> apks) {
+    ReleaseInfo(String tag, String title, List<ApkAsset> apks) {
         this.tag = tag;
         this.title = title;
         this.apks = apks;
@@ -34,6 +34,16 @@ final class ReleaseInfo {
                 root.optString("name", ""), apks);
     }
 
+    ApkAsset selfUpdateApk() {
+        ApkAsset legacy = null;
+        for (ApkAsset asset : apks) {
+            if ("tv-update.apk".equals(asset.name)) return asset;
+            // v0.1.1 used tv-update.apk only as the GitHub display label.
+            if ("app-release.apk".equals(asset.name)) legacy = asset;
+        }
+        return legacy;
+    }
+
     static boolean isNewerTag(String latest, String installed) {
         int[] remote = versionParts(latest);
         int[] local = versionParts(installed);
@@ -45,6 +55,8 @@ final class ReleaseInfo {
         }
         return false;
     }
+
+    static boolean comparable(String version) { return versionParts(version) != null; }
 
     private static int[] versionParts(String value) {
         if (value == null) return null;
@@ -70,9 +82,8 @@ final class ReleaseInfo {
             this.digest = digest;
         }
 
-        String display() {
-            if (size < 0) return name;
-            return String.format(Locale.ROOT, "%s  ·  %.1f MB", name, size / 1048576.0);
+        String sizeLabel() {
+            return String.format(Locale.ROOT, "%.1f MB", size / 1048576.0);
         }
     }
 }

@@ -4,6 +4,7 @@ on:
   push:
     branches: ['**']
     tags: ['v*']
+    paths-ignore: ['catalog/**', 'apks/**']
   pull_request:
   workflow_dispatch:
 
@@ -55,8 +56,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cp app/build/outputs/apk/release/app-release.apk tv-update.apk
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" 'app/build/outputs/apk/release/app-release.apk#tv-update.apk' --clobber
+            gh release upload "$GITHUB_REF_NAME" tv-update.apk --clobber
           else
-            gh release create "$GITHUB_REF_NAME" 'app/build/outputs/apk/release/app-release.apk#tv-update.apk' --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "$GITHUB_REF_NAME" tv-update.apk --title "$GITHUB_REF_NAME" --generate-notes
           fi

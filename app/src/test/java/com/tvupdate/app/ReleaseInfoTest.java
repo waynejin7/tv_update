@@ -26,6 +26,19 @@ public final class ReleaseInfoTest {
         assertFalse(Net.validApkUrl("file:///tmp/app.apk"));
     }
 
+    @Test public void selfUpdatePrefersCanonicalNameAndAcceptsLegacyRelease() throws Exception {
+        String legacy = "{\"name\":\"app-release.apk\",\"label\":\"tv-update.apk\","
+                + "\"browser_download_url\":\"https://github.com/a/b/releases/download/v0.1.1/app-release.apk\"}";
+        String current = "{\"name\":\"tv-update.apk\","
+                + "\"browser_download_url\":\"https://github.com/a/b/releases/download/v0.1.2/tv-update.apk\"}";
+        String prefix = "{\"assets\":[";
+        assertEquals("app-release.apk", ReleaseInfo.parse(prefix + legacy + "]}").selfUpdateApk().name);
+        assertEquals("tv-update.apk", ReleaseInfo.parse(prefix + legacy + "," + current + "]}")
+                .selfUpdateApk().name);
+        assertNull(ReleaseInfo.parse(prefix + legacy.replace("app-release.apk", "other.apk") + "]}")
+                .selfUpdateApk());
+    }
+
     @Test public void onlyPromptsForNewerSelfRelease() {
         assertTrue(ReleaseInfo.isNewerTag("v1.2.0", "v1.1.9"));
         assertFalse(ReleaseInfo.isNewerTag("v1.1.9", "v1.2.0"));

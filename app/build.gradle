@@ -2,10 +2,11 @@ plugins { id 'com.android.application' }
 
 def releaseName = System.getenv('VERSION_NAME') ?: '0.1.0-dev'
 def releaseCode = (System.getenv('VERSION_CODE') ?: '1').toInteger()
-def selfRepo = System.getenv('SELF_REPO') ?: ''
+def selfRepo = System.getenv('SELF_REPO') ?: 'waynejin7/tv_update'
 
 android {
     namespace 'com.tvupdate.app'
+    sourceSets.main.assets.srcDir("../catalog")
     compileSdk 35
 
     defaultConfig {
